@@ -2,8 +2,9 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>금융 노트</title>
 <style>
 :root{--ink:#18273a;--muted:#526579;--line:#dee7ef;--paper:#f3f6fa;--blue:#1856b3;--mint:#9ce5d4}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,sans-serif}header{background:#112843;color:white}nav,main,.hero>div{max-width:1150px;margin:auto;padding-inline:24px}nav{display:flex;align-items:center;gap:8px;min-height:70px;flex-wrap:wrap}nav strong{font-size:21px;margin-right:auto}button,input,select,textarea{font:inherit}button,.link{cursor:pointer;padding:8px 13px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);text-decoration:none}button.primary,nav button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}nav button{background:transparent;color:white;border-color:#52708f}.hero{background:linear-gradient(115deg,#112843,#1e4562);color:white;padding:36px 0 43px}.hero p{color:#d1e2f4;margin:9px 0 0}.hero small{color:var(--mint);font-weight:700;letter-spacing:.09em}h1{font-size:clamp(32px,6vw,54px);line-height:1.15;margin:10px 0}main{padding-block:24px 55px}h2,h3,p{margin:0 0 12px}h2{font-size:22px}h3{font-size:17px}.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:22px;margin-bottom:18px;min-width:0}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.muted,small{color:var(--muted)}.item{border-top:1px solid var(--line);padding:14px 0}.item a{color:var(--blue);font-weight:700}.item p{white-space:pre-wrap;overflow-wrap:anywhere}.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.controls>*{flex:1;min-width:130px}label{display:block;font-size:13px;font-weight:650;margin-bottom:10px}input,select,textarea{width:100%;padding:8px 10px;border:1px solid #b6c6d5;border-radius:7px;background:white;color:var(--ink)}textarea{min-height:74px;resize:vertical}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 12px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:9px;text-align:left;border-bottom:1px solid var(--line)}th{background:#f0f5fb;font-size:13px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}.metric{background:#edf4fd;border-radius:10px;padding:12px}.metric b{display:block;font-size:23px}.chart{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.donut{width:145px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}.donut span{width:70%;height:70%;border-radius:50%;display:grid;place-items:center;background:white;font-weight:700}.legend{list-style:none;padding:0;margin:0}.legend i{width:10px;height:10px;display:inline-block;border-radius:2px;margin-right:8px}.buy{color:#11654c}.sell{color:#ab352c}.notice{min-height:25px;color:#195d4d}.toolbar{margin-top:12px}details{margin:10px 0}summary{cursor:pointer;font-weight:650}footer{max-width:1150px;margin:auto;padding:0 24px 28px} [hidden]{display:none!important}@media(max-width:780px){.grid{grid-template-columns:1fr}.card{padding:16px}nav,main,.hero>div{padding-inline:15px}}
+.stock-plot{width:100%;height:auto;display:block;touch-action:pan-y;background:#f7faff;border:1px solid var(--line);border-radius:10px}.stock-plot text{fill:var(--muted);font:16px system-ui,sans-serif}.stock-plot .axis{stroke:#d6e1ed}.stock-plot .cross{stroke:#566f8a;stroke-dasharray:4 4;pointer-events:none}.chart-options label{display:inline-flex;gap:5px;align-items:center;margin:0}.chart-options input{width:auto}.chart-detail{margin:14px 0;font-variant-numeric:tabular-nums;min-height:26px}.chart-options .ma20{color:#8b42a4}.chart-options .ma60{color:#006b79}
 </style></head><body>
-<header><nav><strong>◈ 금융 노트</strong><button type="button" data-tab="issues" aria-pressed="true">금융 이슈</button><button type="button" data-tab="portfolio" aria-pressed="false">포트폴리오</button></nav></header>
+<header><nav><strong>◈ 금융 노트</strong><button type="button" data-tab="issues" aria-pressed="true">금융 이슈</button><button type="button" data-tab="portfolio" aria-pressed="false">포트폴리오</button><button type="button" data-tab="stocks" aria-pressed="false">주식 차트</button></nav></header>
 <section class="hero"><div><small id="eyebrow">금융위원회 정책 아카이브</small><h1 id="heading">금융 이슈 노트</h1><p id="subtitle">공고를 읽고 시장에 미칠 영향과 면접에 활용할 관점을 기록하세요.</p></div></section>
 <main><div id="status" class="notice" role="status"></div>
 <section id="issues"><div class="grid"><section class="card"><div class="row between"><h2>금융위원회 게시물</h2><a class="link" href="https://www.fsc.go.kr/po040200" target="_blank" rel="noopener">공식 게시판 ↗</a></div><p class="muted" id="feedStatus"></p><div class="controls"><input id="search" aria-label="게시물 검색" placeholder="제목 또는 담당 부서 검색"><select id="filter" aria-label="게시물 분류"><option value="">전체 분류</option><option>고시</option><option>공고</option><option>훈령</option><option>기타</option></select></div><div id="feed"></div><button id="more" hidden>더 보기</button></section>
@@ -12,6 +13,11 @@
 <section class="card"><h2>월말 평가액 기록</h2><p class="muted">매월 말 전체 평가액을 원화로 기록하세요. 출금은 음수로 입력합니다.</p><form id="snapshotForm"><div class="fields"><label>기준 월<input type="month" name="month" required></label><label>전체 평가액 (원)<input type="number" name="value" min="1" step="1" required></label><label>월 순입금 (원)<input type="number" name="flow" step="1" value="0" required></label></div><button class="primary">월말 기록 저장</button></form><div class="scroll toolbar" id="snapshots"></div></section></div>
 <div class="grid"><section class="card"><h2>보유 비중</h2><div id="charts"></div></section><section class="card"><h2 id="holdingHeading">보유 상품 등록</h2><form id="holdingForm"><div class="fields"><label>상품명<input name="name" required></label><label>국가 또는 지역<input name="country" required placeholder="예: 한국, 미국, 글로벌"></label><label>자산<select name="asset"><option>주식</option><option>채권</option><option>현금</option><option>부동산</option><option>원자재</option><option>기타</option></select></label><label>상품군<input name="product" required placeholder="예: 개별주, ETF, 예금"></label><label id="sectorLabel">주식 섹터<input name="sector" placeholder="예: IT, 금융, 혼합"></label><label>현재 평가액 (원)<input type="number" name="value" min="0" step="1" required></label><label>목표 비중 (%)<input type="number" name="target" min="0" max="100" step="0.01" required value="0"></label></div><button class="primary">상품 저장</button> <button type="button" id="cancelHolding">새 상품</button></form></section></div>
 <section class="card"><h2>리밸런싱</h2><div class="fields"><label>점검 주기<select id="cycle"><option value="1">매월</option><option value="3">분기</option><option value="6">반기</option><option value="12">매년</option></select></label><label>최근 리밸런싱 날짜<input type="date" id="last"></label></div><p id="due"></p><p class="muted">현재 총평가액과 상품별 목표 비중 간 차이를 원화로 보여줍니다. 수수료, 세금, 주문 단위 반영 전 금액입니다. 현금 항목의 차이는 조정 후 필요한 잔액 변화입니다.</p><div class="scroll" id="holdings"></div></section></section>
+<section id="stocks" hidden><section class="card"><div class="row between"><h2 id="stockName">예시 종목</h2><button type="button" id="stockSample">예시 데이터 보기</button></div><p class="muted" id="stockSource"></p>
+<div class="controls"><label>표시 기간<select id="stockRange"><option value="0">전체</option><option value="20">최근 20거래일</option><option value="60" selected>최근 60거래일</option><option value="120">최근 120거래일</option></select></label><label>차트 유형<select id="stockMode"><option value="candle">캔들</option><option value="line">종가선</option></select></label></div>
+<div class="row chart-options"><label class="ma20"><input type="checkbox" id="stockMa20" checked>20일 이동평균</label><label class="ma60"><input type="checkbox" id="stockMa60">60일 이동평균</label><label><input type="checkbox" id="stockVolume" checked>거래량</label></div>
+<p id="stockDetail" class="chart-detail"></p><div id="stockPlot"></div><p class="muted toolbar">차트에 마우스를 올리거나 탭하세요. 키보드에서는 차트에 초점을 두고 방향키로 날짜를 이동할 수 있습니다.</p></section>
+<section class="card"><h2>내 종목 데이터 열기</h2><p>일별 주가 CSV를 선택하면 차트에 표시됩니다. 날짜·시가·고가·저가·종가·거래량 열이 필요합니다. UTF-8 CSV를 사용하세요.</p><label>주가 CSV<input type="file" id="stockFile" accept=".csv,text/csv"></label><button type="button" id="stockTemplate">CSV 양식 내려받기</button> <small id="stockMessage" role="status"></small></section></section>
 <section class="card"><div class="row between"><div><h2>내 기록 백업</h2><p class="muted">이슈 메모와 투자 내역은 이 브라우저에 저장됩니다.</p></div><div class="row"><button id="export">백업 내려받기</button><button id="import">백업 가져오기</button><input type="file" id="backup" accept=".json,application/json" hidden></div></div></section></main>
 <script>
 'use strict';
@@ -97,7 +103,7 @@ $('period').onchange=renderPerformance;
 function settings(){$('riskFree').value=data.riskFree;$('cycle').value=data.cycle;$('last').value=data.last;$('last').max=today()}
 for(const [id,field] of [['riskFree','riskFree'],['cycle','cycle'],['last','last']])$(id).onchange=e=>{if(!e.target.checkValidity())return e.target.reportValidity();data[field]=id==='last'?e.target.value:Number(e.target.value);save('설정을 저장했습니다.');renderPortfolio()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {tab,action:kind,id}=b.dataset;
-if(tab){const issue=tab==='issues';$('issues').hidden=!issue;$('portfolio').hidden=issue;for(const t of document.querySelectorAll('[data-tab]'))t.setAttribute('aria-pressed',String(t===b));$('heading').textContent=issue?'금융 이슈 노트':'포트폴리오';$('eyebrow').textContent=issue?'금융위원회 정책 아카이브':'투자 기록';$('subtitle').textContent=issue?'공고를 읽고 시장에 미칠 영향과 면접에 활용할 관점을 기록하세요.':'월말 성과를 돌아보고 목표 비중에 맞춰 다음 점검을 준비하세요.';return}
+if(tab){const titles={issues:['금융 이슈 노트','금융위원회 정책 아카이브','공고를 읽고 시장에 미칠 영향과 면접에 활용할 관점을 기록하세요.'],portfolio:['포트폴리오','투자 기록','월말 성과를 돌아보고 목표 비중에 맞춰 다음 점검을 준비하세요.'],stocks:['주식 차트','가격과 거래량','일별 가격의 움직임과 거래량을 함께 살펴보세요.']};for(const id of Object.keys(titles))$(id).hidden=id!==tab;for(const t of document.querySelectorAll('[data-tab]'))t.setAttribute('aria-pressed',String(t===b));const [title,section,description]=titles[tab];$('heading').textContent=title;$('eyebrow').textContent=section;$('subtitle').textContent=description;return}
 if(kind==='issue'){const item=issues.find(x=>String(x.id)===id);editNote(data.notes.find(n=>n.url===item.url)??{title:item.title,url:item.url});$('noteForm').elements.title.focus()}
 if(kind==='note-edit'){editNote(data.notes.find(x=>x.id===id));$('noteForm').elements.title.focus()}
 if(kind==='hold-edit'){editHolding(data.holdings.find(x=>x.id===id));$('holdingForm').elements.name.focus()}
@@ -111,4 +117,142 @@ function validBackup(x){const strs=(o,keys)=>o&&keys.every(k=>typeof o[k]==='str
 return x&&Array.isArray(x.notes)&&x.notes.every(n=>strs(n,['id','date','title','url','summary','market','career']))&&Array.isArray(x.holdings)&&x.holdings.every(h=>strs(h,['id','name','country','product','asset','sector'])&&Number.isSafeInteger(h.value)&&h.value>=0&&Number.isFinite(h.target)&&h.target>=0&&h.target<=100)&&Array.isArray(x.snapshots)&&x.snapshots.every(s=>strs(s,['month'])&&/^\d{4}-(0[1-9]|1[0-2])$/.test(s.month)&&Number.isSafeInteger(s.value)&&s.value>0&&Number.isSafeInteger(s.flow)&&s.flow<s.value)&&[1,3,6,12].includes(x.cycle)&&Number.isFinite(x.riskFree)&&x.riskFree>-100&&strs(x,['last'])&&(!x.last||/^\d{4}-\d{2}-\d{2}$/.test(x.last))}
 $('backup').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{const incoming=JSON.parse(await file.text());if(!validBackup(incoming))throw Error();if(!confirm('이 브라우저의 기록을 백업 파일 내용으로 교체할까요?'))return;data=incoming;save('백업을 가져왔습니다.');editNote();editHolding();settings();renderNotes();renderPortfolio()}catch{tell('이 사이트에서 내려받은 JSON 백업을 선택해 주세요.')}};
 settings();sector();renderFeed();renderNotes();renderPortfolio();
+
+const stockExample=Array.from({length:150},(_,index)=>{
+  const day=new Date(Date.UTC(2026,0,2+index));
+  const center=38000+index*58+Math.sin(index/6)*2250;
+  const open=Math.round(center+Math.sin(index*1.3)*630);
+  const close=Math.round(center+Math.cos(index*0.9)*710);
+  return {date:day.toISOString().slice(0,10),weekday:day.getUTCDay(),open,close,
+    high:Math.max(open,close)+330+index%7*52,low:Math.min(open,close)-280-index%5*45,
+    volume:Math.round(175000+90000*Math.abs(Math.sin(index*0.87))+8500*(index%12))};
+}).filter(row=>row.weekday!==0&&row.weekday!==6);
+let stockRows=stockExample, stockActive=0, stockShown=[];
+const stockFields=['date','open','high','low','close','volume'];
+function csvStocks(text){
+  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/).filter(line=>line.trim());
+  const cells=line=>{
+    const fields=[];
+    const pattern=/(?:^|,)[ \t]*(?:"((?:[^"]|"")*)"[ \t]*|([^",]*))/gy;
+    let offset=0;
+    do{
+      pattern.lastIndex=offset;
+      const match=pattern.exec(line);
+      if(!match||(offset&&match[0][0]!==','))throw Error('CSV 열 구분과 따옴표를 확인하세요.');
+      fields.push((match[1]??match[2]).trim().replace(/""/g,'"'));
+      offset=pattern.lastIndex;
+    }while(offset<line.length);
+    return fields;
+  };
+  const headers=cells(lines.shift()??'').map(cell=>cell.toLowerCase().replace(/\s+/g,''));
+  const aliases=[['date','날짜','일자'],['open','시가'],['high','고가'],['low','저가'],['close','종가'],['volume','거래량']];
+  const indexes=aliases.map(group=>headers.findIndex(header=>group.includes(header)));
+  if(indexes.includes(-1)||lines.length<2||lines.length>15000)throw Error('필수 열과 데이터 행을 확인하세요. 2~15,000행을 읽을 수 있습니다.');
+  const dates=new Set();
+  return lines.map((line,i)=>{
+    const columns=cells(line);
+    const [rawDate,...raw]=indexes.map(index=>columns[index]??'');
+    const parts=rawDate.match(/^(\d{4})[-./]?(\d{1,2})[-./]?(\d{1,2})$/);
+    const date=parts?[parts[1],parts[2].padStart(2,'0'),parts[3].padStart(2,'0')].join('-'):'';
+    const parsed=new Date(date);
+    const [open,high,low,close,volume]=raw.map(cell=>cell?Number(cell.replace(/,/g,'')):NaN);
+    if(!date||!Number.isFinite(+parsed)||parsed.toISOString().slice(0,10)!==date||dates.has(date)||
+      ![open,high,low,close].every(value=>Number.isFinite(value)&&value>0&&value<=1e15)||
+      !Number.isSafeInteger(volume)||volume<0||low>Math.min(open,close)||high<Math.max(open,close))
+      throw Error((i+2)+'행의 날짜·가격·거래량을 확인하세요. 날짜는 중복 없이 입력하세요.');
+    dates.add(date);
+    return {date,open,high,low,close,volume};
+  }).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function chartAverage(rows,days){
+  let sum=0;
+  return rows.map((row,i)=>{
+    sum+=row.close;
+    if(i>=days)sum-=rows[i-days].close;
+    return i>=days-1?sum/days:null;
+  });
+}
+const chartNumber=new Intl.NumberFormat('ko-KR',{maximumFractionDigits:4});
+function selectStockPoint(index){
+  stockActive=Math.max(0,Math.min(stockShown.length-1,index));
+  const row=stockShown[stockActive];
+  const cross=$('stockCross');
+  const x=64+(stockActive+0.5)*820/stockShown.length;
+  cross.setAttribute('x1',x);cross.setAttribute('x2',x);
+  $('stockDetail').textContent=[row.date,...[['시가',row.open],['고가',row.high],['저가',row.low],['종가',row.close],['거래량',row.volume]].map(([label,value])=>label+' '+chartNumber.format(value))].join(' · ');
+}
+function drawStock(){
+  const requested=Number($('stockRange').value);
+  const count=requested||Math.min(stockRows.length,500);
+  stockShown=stockRows.slice(-count);
+  const lineMode=$('stockMode').value==='line';
+  const volume=$('stockVolume').checked;
+  const moving=[[20,'#8b42a4'],[60,'#006b79']].filter(([days])=>$('stockMa'+days).checked)
+    .map(([days,color])=>[chartAverage(stockRows,days).slice(-count),color]);
+  const prices=stockShown.flatMap(row=>lineMode?[row.close]:[row.high,row.low])
+    .concat(moving.flatMap(([values])=>values.filter(value=>value!==null)));
+  const bottom=volume?278:366, min=Math.min(...prices), max=Math.max(...prices);
+  const pad=(max-min)*0.08||Math.abs(max)*0.01;
+  const y=value=>18+(max+pad-value)*(bottom-18)/(max-min+pad*2);
+  const bandwidth=820/stockShown.length, x=i=>64+(i+0.5)*bandwidth;
+  const width=Math.min(13,bandwidth*0.65);
+  const topVolume=Math.max(1,...stockShown.map(row=>row.volume));
+  const axis=Array.from({length:5},(_,i)=>{
+    const price=max+pad-(max-min+2*pad)*i/4, at=y(price);
+    return '<line class="axis" x1="64" x2="884" y1="'+at+'" y2="'+at+'"/><text x="895" y="'+(at+5)+'">'+chartNumber.format(price)+'</text>';
+  }).join('');
+  const bars=stockShown.map((row,i)=>{
+    const color=row.close>=row.open?'#c53643':'#2162b6', center=x(i);
+    const rect=(top,height)=>'<rect x="'+(center-width/2)+'" y="'+top+'" width="'+width+'" height="'+height+'" fill="'+color+'"/>';
+    const candle=lineMode?'':'<line x1="'+center+'" x2="'+center+'" y1="'+y(row.high)+'" y2="'+y(row.low)+'" stroke="'+color+'"/>'+rect(Math.min(y(row.open),y(row.close)),Math.max(1,Math.abs(y(row.open)-y(row.close))));
+    const size=row.volume/topVolume*66;
+    return candle+(volume?rect(366-size,size):'');
+  }).join('');
+  const poly=(values,color)=>'<polyline fill="none" stroke="'+color+'" stroke-width="2.4" points="'+values.map((value,i)=>value===null?'':x(i)+','+y(value)).filter(Boolean).join(' ')+'"/>';
+  const dateIndexes=[...new Set([0,Math.floor((stockShown.length-1)/2),stockShown.length-1])];
+  const dates=dateIndexes.map((i,j)=>'<text x="'+(j===0?64:j===dateIndexes.length-1?884:x(i))+'" text-anchor="'+(j===0?'start':j===dateIndexes.length-1?'end':'middle')+'" y="397">'+stockShown[i].date+'</text>').join('');
+  $('stockPlot').innerHTML='<svg id="stockSvg" class="stock-plot" viewBox="0 0 1040 410" tabindex="0" role="group" aria-label="일별 주가 차트. 왼쪽과 오른쪽 방향키로 날짜 선택">'+axis+bars+
+    (lineMode?poly(stockShown.map(row=>row.close),'#1856b3'):'')+moving.map(([values,color])=>poly(values,color)).join('')+
+    (volume?'<text x="64" y="299">거래량</text>':'')+dates+'<line id="stockCross" class="cross" y1="18" y2="366"/></svg>';
+  const plot=$('stockSvg');
+  const focusPoint=event=>{
+    const box=plot.getBoundingClientRect();
+    if(box.width)selectStockPoint(Math.floor(((event.clientX-box.left)/box.width*1040-64)/bandwidth));
+  };
+  plot.onpointermove=event=>{if(event.pointerType!=='touch')focusPoint(event)};
+  plot.onpointerdown=focusPoint;
+  plot.onkeydown=event=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+    event.preventDefault();
+    selectStockPoint({ArrowLeft:stockActive-1,ArrowRight:stockActive+1,Home:0,End:stockShown.length-1}[event.key]);
+  };
+  selectStockPoint(stockShown.length-1);
+  if(!requested&&stockRows.length>500)$('stockMessage').textContent='가독성을 위해 전체 보기에서 최근 500거래일을 표시합니다.';
+}
+function loadStockRows(rows,label,source){
+  stockRows=rows;
+  $('stockName').textContent=label;
+  $('stockSource').textContent=source;
+  drawStock();
+}
+function useStockExample(){loadStockRows(stockExample,'예시 종목','기능을 살펴볼 수 있는 가상 주가입니다.')}
+for(const id of ['stockRange','stockMode','stockMa20','stockMa60','stockVolume'])$(id).onchange=drawStock;
+$('stockSample').onclick=()=>{$('stockMessage').textContent='';useStockExample()};
+$('stockFile').onchange=async event=>{
+  const file=event.target.files[0];event.target.value='';
+  if(!file)return;
+  try{
+    if(file.size>5000000)throw Error('5MB 이하의 CSV를 선택하세요.');
+    const records=csvStocks(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
+    $('stockMessage').textContent=records.length.toLocaleString('ko-KR')+'개 거래일을 읽었습니다.';
+    loadStockRows(records,file.name.replace(/\.csv$/i,''),'업로드한 CSV · '+records[0].date+' ~ '+records.at(-1).date);
+  }catch(error){$('stockMessage').textContent=error instanceof TypeError?'UTF-8 형식으로 저장한 CSV를 선택하세요.':error.message;}
+};
+$('stockTemplate').onclick=()=>{
+  const csv=[stockFields.join(','),...stockExample.slice(0,5).map(row=>stockFields.map(field=>row[field]).join(','))].join('\r\n');
+  const download=document.createElement('a');
+  download.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  download.download='stock-chart-sample.csv';download.click();setTimeout(()=>URL.revokeObjectURL(download.href),1000);
+};
+useStockExample();
 </script></body></html>
