@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>금융 노트</title>
+<style>
+:root{--ink:#18273a;--muted:#526579;--line:#dee7ef;--paper:#f3f6fa;--blue:#1856b3;--mint:#9ce5d4}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,sans-serif}header{background:#112843;color:white}nav,main,.hero>div{max-width:1150px;margin:auto;padding-inline:24px}nav{display:flex;align-items:center;gap:8px;min-height:70px;flex-wrap:wrap}nav strong{font-size:21px;margin-right:auto}button,input,select,textarea{font:inherit}button,.link{cursor:pointer;padding:8px 13px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);text-decoration:none}button.primary,nav button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}nav button{background:transparent;color:white;border-color:#52708f}.hero{background:linear-gradient(115deg,#112843,#1e4562);color:white;padding:36px 0 43px}.hero p{color:#d1e2f4;margin:9px 0 0}.hero small{color:var(--mint);font-weight:700;letter-spacing:.09em}h1{font-size:clamp(32px,6vw,54px);line-height:1.15;margin:10px 0}main{padding-block:24px 55px}h2,h3,p{margin:0 0 12px}h2{font-size:22px}h3{font-size:17px}.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:22px;margin-bottom:18px;min-width:0}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.muted,small{color:var(--muted)}.item{border-top:1px solid var(--line);padding:14px 0}.item a{color:var(--blue);font-weight:700}.item p{white-space:pre-wrap;overflow-wrap:anywhere}.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.controls>*{flex:1;min-width:130px}label{display:block;font-size:13px;font-weight:650;margin-bottom:10px}input,select,textarea{width:100%;padding:8px 10px;border:1px solid #b6c6d5;border-radius:7px;background:white;color:var(--ink)}textarea{min-height:74px;resize:vertical}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 12px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:9px;text-align:left;border-bottom:1px solid var(--line)}th{background:#f0f5fb;font-size:13px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}.metric{background:#edf4fd;border-radius:10px;padding:12px}.metric b{display:block;font-size:23px}.chart{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.donut{width:145px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}.donut span{width:70%;height:70%;border-radius:50%;display:grid;place-items:center;background:white;font-weight:700}.legend{list-style:none;padding:0;margin:0}.legend i{width:10px;height:10px;display:inline-block;border-radius:2px;margin-right:8px}.buy{color:#11654c}.sell{color:#ab352c}.notice{min-height:25px;color:#195d4d}.toolbar{margin-top:12px}details{margin:10px 0}summary{cursor:pointer;font-weight:650}footer{max-width:1150px;margin:auto;padding:0 24px 28px} [hidden]{display:none!important}@media(max-width:780px){.grid{grid-template-columns:1fr}.card{padding:16px}nav,main,.hero>div{padding-inline:15px}}
+</style></head><body>
+<header><nav><strong>◈ 금융 노트</strong><button type="button" data-tab="issues" aria-pressed="true">금융 이슈</button><button type="button" data-tab="portfolio" aria-pressed="false">포트폴리오</button></nav></header>
+<section class="hero"><div><small id="eyebrow">금융위원회 정책 아카이브</small><h1 id="heading">금융 이슈 노트</h1><p id="subtitle">공고를 읽고 시장에 미칠 영향과 면접에 활용할 관점을 기록하세요.</p></div></section>
+<main><div id="status" class="notice" role="status"></div>
+<section id="issues"><div class="grid"><section class="card"><div class="row between"><h2>금융위원회 게시물</h2><a class="link" href="https://www.fsc.go.kr/po040200" target="_blank" rel="noopener">공식 게시판 ↗</a></div><p class="muted" id="feedStatus"></p><div class="controls"><input id="search" aria-label="게시물 검색" placeholder="제목 또는 담당 부서 검색"><select id="filter" aria-label="게시물 분류"><option value="">전체 분류</option><option>고시</option><option>공고</option><option>훈령</option><option>기타</option></select></div><div id="feed"></div><button id="more" hidden>더 보기</button></section>
+<div><section class="card"><h2 id="noteHeading">이슈 기록</h2><form id="noteForm"><label>이슈 제목<input name="title" required maxlength="300"></label><label>원문 링크<input name="url" type="url" placeholder="https://"></label><label>핵심 내용<textarea name="summary" placeholder="무엇이 바뀌고, 누구에게 적용되나요?"></textarea></label><label>시장 영향과 투자 아이디어<textarea name="market" placeholder="영향을 받는 업종과 확인할 지표는 무엇인가요?"></textarea></label><label>증권사 취업과 면접 포인트<textarea name="career" placeholder="어느 직무와 연결되며, 어떤 질문을 준비할까요?"></textarea></label><button class="primary">기록 저장</button> <button type="button" id="cancelNote">새 기록</button></form></section><section class="card"><h2>저장한 이슈</h2><div id="notes"></div></section></div></div></section>
+<section id="portfolio" hidden><div class="grid"><section class="card"><div class="row between"><h2>기간별 성과</h2><div><select id="period" aria-label="성과 기간"><option value="0">전체</option><option value="1">최근 1개월</option><option value="3">최근 3개월</option><option value="6">최근 6개월</option><option value="12">최근 12개월</option></select></div></div><p class="muted" id="periodLabel"></p><div class="metrics" id="metrics"></div><div id="lineChart"></div><details><summary>수익률과 샤프 지수 계산 기준</summary><p>월말 평가액에서 해당 월의 순입금을 차감해 월 수익률을 구하고 복리로 연결합니다. 입출금이 월말에 발생했다고 가정합니다. 빠진 월이 있으면 해당 기간의 성과 계산을 보류합니다. 샤프 지수는 월 수익률이 2개 이상이고 변동성이 있을 때 표본 표준편차와 연환산 계수 √12를 사용합니다.</p></details><label>연 무위험 수익률 (%)<input id="riskFree" type="number" step="0.01" min="-99.99" max="100" value="0"></label></section>
+<section class="card"><h2>월말 평가액 기록</h2><p class="muted">매월 말 전체 평가액을 원화로 기록하세요. 출금은 음수로 입력합니다.</p><form id="snapshotForm"><div class="fields"><label>기준 월<input type="month" name="month" required></label><label>전체 평가액 (원)<input type="number" name="value" min="1" step="1" required></label><label>월 순입금 (원)<input type="number" name="flow" step="1" value="0" required></label></div><button class="primary">월말 기록 저장</button></form><div class="scroll toolbar" id="snapshots"></div></section></div>
+<div class="grid"><section class="card"><h2>보유 비중</h2><div id="charts"></div></section><section class="card"><h2 id="holdingHeading">보유 상품 등록</h2><form id="holdingForm"><div class="fields"><label>상품명<input name="name" required></label><label>국가 또는 지역<input name="country" required placeholder="예: 한국, 미국, 글로벌"></label><label>자산<select name="asset"><option>주식</option><option>채권</option><option>현금</option><option>부동산</option><option>원자재</option><option>기타</option></select></label><label>상품군<input name="product" required placeholder="예: 개별주, ETF, 예금"></label><label id="sectorLabel">주식 섹터<input name="sector" placeholder="예: IT, 금융, 혼합"></label><label>현재 평가액 (원)<input type="number" name="value" min="0" step="1" required></label><label>목표 비중 (%)<input type="number" name="target" min="0" max="100" step="0.01" required value="0"></label></div><button class="primary">상품 저장</button> <button type="button" id="cancelHolding">새 상품</button></form></section></div>
+<section class="card"><h2>리밸런싱</h2><div class="fields"><label>점검 주기<select id="cycle"><option value="1">매월</option><option value="3">분기</option><option value="6">반기</option><option value="12">매년</option></select></label><label>최근 리밸런싱 날짜<input type="date" id="last"></label></div><p id="due"></p><p class="muted">현재 총평가액과 상품별 목표 비중 간 차이를 원화로 보여줍니다. 수수료, 세금, 주문 단위 반영 전 금액입니다. 현금 항목의 차이는 조정 후 필요한 잔액 변화입니다.</p><div class="scroll" id="holdings"></div></section></section>
+<section class="card"><div class="row between"><div><h2>내 기록 백업</h2><p class="muted">이슈 메모와 투자 내역은 이 브라우저에 저장됩니다.</p></div><div class="row"><button id="export">백업 내려받기</button><button id="import">백업 가져오기</button><input type="file" id="backup" accept=".json,application/json" hidden></div></div></section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fresh=()=>({notes:[],holdings:[],snapshots:[],riskFree:0,cycle:3,last:''});
+const key='financial-notes-v1';
+let data=fresh(), noteId=null, holdingId=null;
+try{const raw=localStorage.getItem(key);if(raw)data=JSON.parse(raw)}catch{ $('status').textContent='기존 기록을 읽을 수 없습니다.' }
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const pct=n=>n.toFixed(2)+'%';
+const uuid=()=>globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+Math.random().toString(36).slice(2);
+const tell=message=>$('status').textContent=message;
+function save(message){try{localStorage.setItem(key,JSON.stringify(data));tell(message)}catch{tell('브라우저 저장에 실패했습니다. 현재 기록을 백업해 주세요.')} }
+function url(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}}
+function link(value,text){const href=url(value);return href?'<a href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(text)+'</a>':esc(text)}
+function rows(list,labels,fn){return '<table><thead><tr>'+labels.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+list.map(x=>'<tr>'+fn(x).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function action(kind,id,label){return '<button type="button" data-action="'+kind+'" data-id="'+esc(id)+'">'+label+'</button>'}
+const source='https://www.fsc.go.kr/po040200';
+let issues=[
+[88454,'2026-12-22','고시','민간중금리대출 금리상한 고시','중소금융과'],
+[88445,'2026-12-22','공고','금융투자업 폐지 승인','자산운용과'],
+[88444,'2026-12-22','공고','금융투자업 신규 등록','자산운용과'],
+[88439,'2026-12-21','공고','2026년 제4차 혁신금융서비스 지정 신청 공고','디지털금융총괄과'],
+[88418,'2026-12-18','고시','「보험업감독규정」 일부개정규정 고시','보험과'],
+[88408,'2026-12-17','고시','「전자금융감독규정」 일부개정고시','디지털금융총괄과']
+].map(([id,date,type,title,department])=>({id,date,type,title,department,url:source+'/'+id}));
+let visible=8;
+function renderFeed(){const q=$('search').value.trim().toLowerCase(), f=$('filter').value;
+const found=issues.filter(x=>(!f||x.type===f)&&[x.title,x.department].join(' ').toLowerCase().includes(q));
+$('feed').innerHTML=found.slice(0,visible).map(x=>'<article class="item"><small>'+esc(x.date)+' · '+esc(x.type)+(x.department?' · '+esc(x.department):'')+'</small><div class="row between">'+link(x.url,x.title)+action('issue',x.id,'분석 기록')+'</div></article>').join('')||'<p>검색 결과가 없습니다.</p>';
+$('more').hidden=found.length<=visible}
+$('feedStatus').textContent='처음 열 때 볼 수 있도록 저장한 공식 게시물입니다.';
+if(location.protocol!=='file:')fetch('./issues.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(feed=>{if(!Array.isArray(feed.items)||!feed.items.length)throw Error();issues=feed.items;$('feedStatus').textContent='최근 수집 '+new Date(feed.checkedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' (한국 시간)';renderFeed()}).catch(()=>$('feedStatus').textContent='업데이트 파일을 불러오지 못해 저장된 게시물을 표시합니다.');
+$('more').onclick=()=>{visible+=8;renderFeed()};for(const id of ['search','filter']) $(id).oninput=()=>{visible=8;renderFeed()};
+function fill(form,record){form.reset();for(const [name,value] of Object.entries(record)){const field=form.elements.namedItem(name);if(field)field.value=value}}
+function editNote(record={}){noteId=record.id??null;fill($('noteForm'),record);$('noteHeading').textContent=noteId?'이슈 기록 수정':'이슈 기록'}
+function editHolding(record={}){holdingId=record.id??null;fill($('holdingForm'),record);$('holdingHeading').textContent=holdingId?'보유 상품 수정':'보유 상품 등록';sector()}
+function sector(){const stock=$('holdingForm').elements.asset.value==='주식';$('sectorLabel').hidden=!stock;$('holdingForm').elements.sector.required=stock}
+$('holdingForm').elements.asset.onchange=sector;
+$('cancelNote').onclick=()=>editNote();$('cancelHolding').onclick=()=>editHolding();
+function renderNotes(){$('notes').innerHTML=data.notes.map(n=>'<article class="item"><small>'+esc(n.date)+'</small><h3>'+link(n.url,n.title)+'</h3>'+[['핵심 내용',n.summary],['시장 영향',n.market],['취업과 면접',n.career]].filter(x=>x[1]).map(([k,v])=>'<p><strong>'+k+'</strong><br>'+esc(v)+'</p>').join('')+'<div class="row">'+action('note-edit',n.id,'수정')+action('note-remove',n.id,'삭제')+'</div></article>').join('')||'<p class="muted">저장한 이슈가 없습니다.</p>'}
+function values(form){return Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))}
+function today(){const now=new Date();return new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function upsert(list,item,key){return [item,...list.filter(x=>x[key]!==item[key])]}
+$('noteForm').onsubmit=e=>{e.preventDefault();const n=values(e.target);if(!n.title||n.url&&!url(n.url))return tell('제목과 올바른 웹 주소를 확인해 주세요.');data.notes=upsert(data.notes,{...n,id:noteId??uuid(),date:today()},'id');save('이슈 기록을 저장했습니다.');editNote();renderNotes()};
+$('holdingForm').onsubmit=e=>{e.preventDefault();const h=values(e.target);if(!h.name||!h.country||!h.product||(h.asset==='주식'&&!h.sector))return tell('상품 정보와 분류를 입력해 주세요.');data.holdings=upsert(data.holdings,{...h,id:holdingId??uuid(),value:Number(h.value),target:Number(h.target),sector:h.asset==='주식'?h.sector:''},'id');save('보유 상품을 저장했습니다.');editHolding();renderPortfolio()};
+$('snapshotForm').onsubmit=e=>{e.preventDefault();const s=values(e.target);if(s.month>today().slice(0,7)||Number(s.flow)>=Number(s.value))return tell('기준 월과 평가액보다 작은 순입금 금액을 확인해 주세요.');data.snapshots=upsert(data.snapshots,{month:s.month,value:Number(s.value),flow:Number(s.flow)},'month');save('월말 평가액을 저장했습니다.');e.target.reset();renderPortfolio()};
+function monthIndex(s){const [y,m]=s.split('-').map(Number);return y*12+m}
+function performance(points,count,rf){const selected=count?points.slice(-count-1):points;if(selected.length<2)return {selected,reason:'월말 평가액을 두 달 이상 입력하면 수익률이 표시됩니다.'};
+const first=selected[0],last=selected.at(-1);
+if((count&&monthIndex(last.month)-monthIndex(first.month)!==count)||selected.some((p,i)=>i&&monthIndex(p.month)-monthIndex(selected[i-1].month)!==1))return {selected,reason:'선택한 기간에 연속된 월말 기록이 필요합니다.'};
+const returns=selected.slice(1).map((p,i)=>(p.value-p.flow)/selected[i].value-1);
+const index=returns.reduce((a,r)=>[...a,a.at(-1)*(1+r)],[100]);
+const mean=returns.reduce((a,r)=>a+r,0)/returns.length;
+const deviation=returns.length>1?Math.sqrt(returns.reduce((a,r)=>a+(r-mean)**2,0)/(returns.length-1)):0;
+return {selected,index,total:index.at(-1)-100,sharpe:deviation>1e-12?(mean-Math.expm1(Math.log1p(rf/100)/12))/deviation*Math.sqrt(12):null}}
+function renderPerformance(){const points=[...data.snapshots].sort((a,b)=>a.month.localeCompare(b.month));const p=performance(points,Number($('period').value),data.riskFree);
+$('periodLabel').textContent=p.reason??p.selected[0].month+' ~ '+p.selected.at(-1).month+' · 최근 기록 월 기준';
+const metrics=[['기간 수익률',p.index?pct(p.total):'—'],['연환산 샤프',p.sharpe!=null?p.sharpe.toFixed(2):'—'],['최근 월말 평가액',points.length?won(points.at(-1).value):'—']];
+$('metrics').innerHTML=metrics.map(([k,v])=>'<div class="metric"><small>'+k+'</small><b>'+v+'</b></div>').join('');
+if(p.index){const min=Math.min(...p.index),span=Math.max(...p.index)-min||1;
+const line=p.index.map((v,i)=>(8+i*484/(p.index.length-1))+','+(95-(v-min)*74/span)).join(' ');
+$('lineChart').innerHTML='<small>누적 성과 지수 (시작값 100)</small><svg width="100%" viewBox="0 0 500 110" role="img" aria-label="기간 성과 지수"><path d="M8 95H492" stroke="#c8d6e4"/><polyline points="'+line+'" fill="none" stroke="#1856b3" stroke-width="3"/></svg>';
+}else $('lineChart').replaceChildren();
+$('snapshots').innerHTML=points.length?rows([...points].reverse(),['기준 월','평가액','순입금','관리'],p=>[esc(p.month),won(p.value),won(p.flow),action('snap-edit',p.month,'수정')+' '+action('snap-remove',p.month,'삭제')]):'<p class="muted">월말 기록이 없습니다.</p>';
+}
+const colors=['#1959ae','#1e856e','#d5762e','#784cb5','#3f8ec0','#b94672','#967028','#63748b'];
+function donut(list,field,total){const groups=new Map();for(const h of list)if(h.value>0)groups.set(h[field]||'미분류',(groups.get(h[field]||'미분류')??0)+h.value);
+let cursor=0;const slices=[...groups].sort((a,b)=>b[1]-a[1]).map(([label,value],i)=>{const weight=value/total*100,start=cursor;cursor+=weight;return {label,weight,start,end:cursor,color:colors[i%colors.length]}});
+if(field==='sector'&&slices.length&&cursor<100-1e-8)slices.push({label:'주식 외 자산',weight:100-cursor,start:cursor,end:100,color:'#dbe4ed'});
+if(!slices.length)return '<p class="muted">표시할 평가액이 없습니다.</p>';
+const stops=slices.map(x=>x.color+' '+x.start+'% '+x.end+'%').join(',');
+return '<div class="chart"><div class="donut" aria-hidden="true" style="background:conic-gradient('+stops+')"><span>전체 기준</span></div><ul class="legend">'+slices.map(x=>'<li><i style="background:'+x.color+'"></i>'+esc(x.label)+' <b>'+pct(x.weight)+'</b></li>').join('')+'</ul></div>'}
+function dueDate(date,months){const [y,m,d]=date.split('-').map(Number);const last=new Date(Date.UTC(y,m-1+months+1,0)).getUTCDate();return new Date(Date.UTC(y,m-1+months,Math.min(last,d))).toISOString().slice(0,10)}
+function renderPortfolio(){renderPerformance();const list=data.holdings,total=list.reduce((a,h)=>a+h.value,0),target=list.reduce((a,h)=>a+h.target,0),valid=Math.abs(target-100)<1e-7&&total>0;
+$('charts').innerHTML='<p class="muted">전체 평가액 '+won(total)+'</p>'+[['국가별','country'],['자산별','asset'],['상품군별','product'],['주식 섹터별','sector']].map(([label,field])=>'<section class="item"><h3>'+label+'</h3>'+donut(field==='sector'?list.filter(h=>h.asset==='주식'):list,field,total)+'</section>').join('');
+const due=data.last?dueDate(data.last,data.cycle):'';
+$('due').textContent=(due?'다음 점검 '+due+(due<=today()?' · 점검일 도래':''):'최근 리밸런싱 날짜를 입력하면 다음 점검일을 계산합니다.')+' · 목표 비중 합계 '+pct(target)+(valid?'':list.length?' (평가액이 있고 목표 합계가 100%일 때 조정액 표시)':'');
+$('holdings').innerHTML=list.length?rows(list,['상품','분류','평가액','현재','목표','조정 방향','관리'],h=>{const delta=Math.round(total*h.target/100-h.value), label=h.asset==='현금'?(delta>0?'잔액 증가':'잔액 감소'):(delta>0?'매수':'매도');return [esc(h.name),esc([h.country,h.asset,h.product,h.sector].filter(Boolean).join(' / ')),won(h.value),total?pct(h.value/total*100):'—',pct(h.target),valid?(delta?'<strong class="'+(delta>0?'buy':'sell')+'">'+label+' '+won(Math.abs(delta))+'</strong>':'유지'):'—',action('hold-edit',h.id,'수정')+' '+action('hold-remove',h.id,'삭제')] }):'<p class="muted">보유 상품을 먼저 등록하세요.</p>';
+}
+$('period').onchange=renderPerformance;
+function settings(){$('riskFree').value=data.riskFree;$('cycle').value=data.cycle;$('last').value=data.last;$('last').max=today()}
+for(const [id,field] of [['riskFree','riskFree'],['cycle','cycle'],['last','last']])$(id).onchange=e=>{if(!e.target.checkValidity())return e.target.reportValidity();data[field]=id==='last'?e.target.value:Number(e.target.value);save('설정을 저장했습니다.');renderPortfolio()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {tab,action:kind,id}=b.dataset;
+if(tab){const issue=tab==='issues';$('issues').hidden=!issue;$('portfolio').hidden=issue;for(const t of document.querySelectorAll('[data-tab]'))t.setAttribute('aria-pressed',String(t===b));$('heading').textContent=issue?'금융 이슈 노트':'포트폴리오';$('eyebrow').textContent=issue?'금융위원회 정책 아카이브':'투자 기록';$('subtitle').textContent=issue?'공고를 읽고 시장에 미칠 영향과 면접에 활용할 관점을 기록하세요.':'월말 성과를 돌아보고 목표 비중에 맞춰 다음 점검을 준비하세요.';return}
+if(kind==='issue'){const item=issues.find(x=>String(x.id)===id);editNote(data.notes.find(n=>n.url===item.url)??{title:item.title,url:item.url});$('noteForm').elements.title.focus()}
+if(kind==='note-edit'){editNote(data.notes.find(x=>x.id===id));$('noteForm').elements.title.focus()}
+if(kind==='hold-edit'){editHolding(data.holdings.find(x=>x.id===id));$('holdingForm').elements.name.focus()}
+if(kind==='snap-edit'){fill($('snapshotForm'),data.snapshots.find(x=>x.month===id));$('snapshotForm').elements.value.focus()}
+const removal={'note-remove':['notes','id'],'hold-remove':['holdings','id'],'snap-remove':['snapshots','month']}[kind];
+if(removal&&confirm('이 기록을 삭제할까요?')){const [list,field]=removal;data[list]=data[list].filter(x=>x[field]!==id);if(noteId===id)editNote();if(holdingId===id)editHolding();save('기록을 삭제했습니다.');renderNotes();renderPortfolio()}
+});
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='financial-notes-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('import').onclick=()=>$('backup').click();
+function validBackup(x){const strs=(o,keys)=>o&&keys.every(k=>typeof o[k]==='string');
+return x&&Array.isArray(x.notes)&&x.notes.every(n=>strs(n,['id','date','title','url','summary','market','career']))&&Array.isArray(x.holdings)&&x.holdings.every(h=>strs(h,['id','name','country','product','asset','sector'])&&Number.isSafeInteger(h.value)&&h.value>=0&&Number.isFinite(h.target)&&h.target>=0&&h.target<=100)&&Array.isArray(x.snapshots)&&x.snapshots.every(s=>strs(s,['month'])&&/^\d{4}-(0[1-9]|1[0-2])$/.test(s.month)&&Number.isSafeInteger(s.value)&&s.value>0&&Number.isSafeInteger(s.flow)&&s.flow<s.value)&&[1,3,6,12].includes(x.cycle)&&Number.isFinite(x.riskFree)&&x.riskFree>-100&&strs(x,['last'])&&(!x.last||/^\d{4}-\d{2}-\d{2}$/.test(x.last))}
+$('backup').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{const incoming=JSON.parse(await file.text());if(!validBackup(incoming))throw Error();if(!confirm('이 브라우저의 기록을 백업 파일 내용으로 교체할까요?'))return;data=incoming;save('백업을 가져왔습니다.');editNote();editHolding();settings();renderNotes();renderPortfolio()}catch{tell('이 사이트에서 내려받은 JSON 백업을 선택해 주세요.')}};
+settings();sector();renderFeed();renderNotes();renderPortfolio();
+</script></body></html>
