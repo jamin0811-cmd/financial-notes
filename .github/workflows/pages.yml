@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 22 * * *'
+    - cron: '35 5 * * 1-5'
 permissions:
   contents: read
 concurrency:
@@ -13,22 +14,29 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Collect notices
+        if: github.event.schedule != '35 5 * * 1-5'
         id: update
         continue-on-error: true
         run: python3 scripts/update_issues.py
+      - name: Collect Korean stock prices
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '35 5 * * 1-5'
+        env:
+          FSC_STOCK_API_KEY: ${{ secrets.FSC_STOCK_API_KEY }}
+        run: python3 scripts/update_market.py collect
       - name: Save collection
-        if: steps.update.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add issues.json
+          if [ -f issues.json ]; then git add issues.json; fi
+          if [ -d market-days ]; then git add market-days; fi
           if ! git diff --cached --quiet; then
-            git commit -m "Update FSC notice archive"
+            git commit -m "Update public financial data"
             git push
           fi
       - name: Prepare static site
@@ -36,6 +44,7 @@ jobs:
           mkdir public
           cp index.html public/
           if [ -f issues.json ]; then cp issues.json public/; fi
+          python3 scripts/update_market.py build public/market
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
