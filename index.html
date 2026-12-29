@@ -13,7 +13,7 @@
 <section class="card"><h2>월말 평가액 기록</h2><p class="muted">매월 말 전체 평가액을 원화로 기록하세요. 출금은 음수로 입력합니다.</p><form id="snapshotForm"><div class="fields"><label>기준 월<input type="month" name="month" required></label><label>전체 평가액 (원)<input type="number" name="value" min="1" step="1" required></label><label>월 순입금 (원)<input type="number" name="flow" step="1" value="0" required></label></div><button class="primary">월말 기록 저장</button></form><div class="scroll toolbar" id="snapshots"></div></section></div>
 <div class="grid"><section class="card"><h2>보유 비중</h2><div id="charts"></div></section><section class="card"><h2 id="holdingHeading">보유 상품 등록</h2><form id="holdingForm"><div class="fields"><label>상품명<input name="name" required></label><label>국가 또는 지역<input name="country" required placeholder="예: 한국, 미국, 글로벌"></label><label>자산<select name="asset"><option>주식</option><option>채권</option><option>현금</option><option>부동산</option><option>원자재</option><option>기타</option></select></label><label>상품군<input name="product" required placeholder="예: 개별주, ETF, 예금"></label><label id="sectorLabel">주식 섹터<input name="sector" placeholder="예: IT, 금융, 혼합"></label><label>현재 평가액 (원)<input type="number" name="value" min="0" step="1" required></label><label>목표 비중 (%)<input type="number" name="target" min="0" max="100" step="0.01" required value="0"></label></div><button class="primary">상품 저장</button> <button type="button" id="cancelHolding">새 상품</button></form></section></div>
 <section class="card"><h2>리밸런싱</h2><div class="fields"><label>점검 주기<select id="cycle"><option value="1">매월</option><option value="3">분기</option><option value="6">반기</option><option value="12">매년</option></select></label><label>최근 리밸런싱 날짜<input type="date" id="last"></label></div><p id="due"></p><p class="muted">현재 총평가액과 상품별 목표 비중 간 차이를 원화로 보여줍니다. 수수료, 세금, 주문 단위 반영 전 금액입니다. 현금 항목의 차이는 조정 후 필요한 잔액 변화입니다.</p><div class="scroll" id="holdings"></div></section></section>
-<section id="stocks" hidden><section class="card"><div class="row between"><h2 id="stockName">예시 종목</h2><button type="button" id="stockSample">예시 데이터 보기</button></div><p class="muted" id="stockSource"></p>
+<section id="stocks" hidden><section class="card"><h2>국내 주식 검색</h2><label>종목명 또는 종목코드<input type="search" id="stockSearch" placeholder="삼성전자 또는 005930" autocomplete="off" maxlength="60" disabled></label><p id="marketStatus" class="muted" role="status"></p><div id="stockMatches" class="row"></div><p class="muted toolbar">금융위원회·한국거래소 일별 시세 · 다음 영업일 오후 1시 이후 제공 · 비수정주가. <a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">데이터 출처 ↗</a></p></section><section class="card"><div class="row between"><h2 id="stockName">예시 종목</h2><button type="button" id="stockSample">예시 데이터 보기</button></div><p class="muted" id="stockSource"></p>
 <div class="controls"><label>표시 기간<select id="stockRange"><option value="0">전체</option><option value="20">최근 20거래일</option><option value="60" selected>최근 60거래일</option><option value="120">최근 120거래일</option></select></label><label>차트 유형<select id="stockMode"><option value="candle">캔들</option><option value="line">종가선</option></select></label></div>
 <div class="row chart-options"><label class="ma20"><input type="checkbox" id="stockMa20" checked>20일 이동평균</label><label class="ma60"><input type="checkbox" id="stockMa60">60일 이동평균</label><label><input type="checkbox" id="stockVolume" checked>거래량</label></div>
 <p id="stockDetail" class="chart-detail"></p><div id="stockPlot"></div><p class="muted toolbar">차트에 마우스를 올리거나 탭하세요. 키보드에서는 차트에 초점을 두고 방향키로 날짜를 이동할 수 있습니다.</p></section>
@@ -255,4 +255,63 @@ $('stockTemplate').onclick=()=>{
   download.download='stock-chart-sample.csv';download.click();setTimeout(()=>URL.revokeObjectURL(download.href),1000);
 };
 useStockExample();
+
+let marketCatalog=[], marketDate='', marketRequest=0;
+const marketStatus=$('marketStatus');
+const marketSearch=$('stockSearch');
+const marketMatches=$('stockMatches');
+const stockCacheUrl=path=>fetch('./market/'+path,{cache:'no-cache'}).then(response=>{
+  if(!response.ok)throw Error('시세 파일을 불러올 수 없습니다.');
+  return response.json();
+});
+function normalizeMarketQuery(value){return value.normalize('NFKC').toLowerCase().replace(/\s+/g,'');}
+function marketSearchResults(){
+  const query=normalizeMarketQuery(marketSearch.value);
+  marketMatches.replaceChildren();
+  if(!query)return;
+  const all=marketCatalog.filter(item=>normalizeMarketQuery(item.name).includes(query)||item.code.toLowerCase().includes(query));
+  all.sort((a,b)=>Number(b.code.toLowerCase()===query||normalizeMarketQuery(b.name)===query)-Number(a.code.toLowerCase()===query||normalizeMarketQuery(a.name)===query));
+  if(!all.length){marketMatches.textContent='검색 결과가 없습니다.';return;}
+  for(const item of all.slice(0,12)){
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=item.name+' · '+item.code+' · '+item.market;
+    button.onclick=()=>showMarketStock(item);
+    marketMatches.append(button);
+  }
+}
+async function showMarketStock(item){
+  const request=++marketRequest;
+  marketStatus.textContent=item.name+' 시세를 불러오는 중입니다.';
+  try{
+    const data=await stockCacheUrl(encodeURIComponent(item.code)+'.json');
+    if(request!==marketRequest)return;
+    if(!Array.isArray(data)||!data.length)throw Error();
+    const rows=data.map(([date,open,high,low,close,volume])=>({date,open,high,low,close,volume}));
+    $('stockMessage').textContent='';
+    loadStockRows(rows,item.name+' ('+item.code+')','금융위원회·한국거래소 · 최근 거래일 '+rows.at(-1).date+' · 종가 '+chartNumber.format(rows.at(-1).close)+'원');
+    marketStatus.textContent='시장 데이터 기준 '+marketDate;
+  }catch{if(request===marketRequest)marketStatus.textContent='이 종목의 시세를 불러오지 못했습니다. 다시 선택해 주세요.';}
+}
+async function connectMarket(){
+  if(location.protocol==='file:'){marketStatus.textContent='종목 검색은 GitHub Pages에서 사용할 수 있습니다.';return;}
+  marketStatus.textContent='종목 목록을 불러오는 중입니다.';
+  try{
+    const catalog=await stockCacheUrl('index.json');
+    if(!Array.isArray(catalog.symbols)||!catalog.symbols.length)throw Error();
+    marketCatalog=catalog.symbols;
+    marketDate=catalog.date;
+    marketSearch.disabled=false;
+    marketStatus.textContent='시장 데이터 기준 '+catalog.date;
+    const initial=marketCatalog.find(item=>item.code==='005930')??marketCatalog[0];
+    await showMarketStock(initial);
+  }catch{marketStatus.textContent='자동 수집된 시세가 아직 없습니다. 첫 수집이 완료되면 종목 검색을 사용할 수 있습니다.';}
+}
+marketSearch.oninput=marketSearchResults;
+marketSearch.onkeydown=event=>{
+  if(event.key==='Enter'){event.preventDefault();marketMatches.querySelector('button')?.click();}
+};
+$('stockSample').onclick=()=>{++marketRequest;$('stockMessage').textContent='';if(marketDate)marketStatus.textContent='시장 데이터 기준 '+marketDate;useStockExample();};
+$('stockFile').addEventListener('change',()=>{++marketRequest;});
+connectMarket();
 </script></body></html>
